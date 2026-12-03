@@ -577,10 +577,18 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 Local.init();renderGroup();
-const inv=(location.hash.match(/entrar=([A-Za-z0-9]+)/)||[])[1];
+const invite=()=>(location.hash.match(/entrar=([A-Za-z0-9]+)/)||[])[1];
+function openInvite(inv){
+  showTab('ajustes');
+  if(!window.FIREBASE_CONFIG){say('Este app ainda não foi ligado ao Firebase');return}
+  if(S.group&&S.group.id===inv.toUpperCase()){say('Você já está neste grupo');history.replaceState(null,'',location.pathname);return}
+  if(S.group){kicked()} // trocar de grupo: sai do atual neste celular
+  $('gCode').value=inv.toUpperCase();say('Digite seu nome e toque em Entrar');setTimeout(()=>$('gName').focus(),300);
+}
 const saved=load('lc_group',null);
-if(window.FIREBASE_CONFIG&&saved&&!inv)startGroup(saved);
-if(inv){showTab('ajustes');if(window.FIREBASE_CONFIG){$('gCode').value=inv.toUpperCase();say('Digite seu nome e toque em Entrar');setTimeout(()=>$('gName').focus(),300)}else say('Este app ainda não foi ligado ao Firebase')}
+if(window.FIREBASE_CONFIG&&saved&&!invite())startGroup(saved);
+if(invite())openInvite(invite());
+addEventListener('hashchange',()=>{const i=invite();if(i)openInvite(i)});
 }
 </script>
 </body>
